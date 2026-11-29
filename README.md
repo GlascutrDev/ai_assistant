@@ -29,7 +29,7 @@ bench build --app ai_assistant
 
 ### Set up (System Manager)
 
-Open **AI Assistant Settings**.
+Open **AI Assistant Settings**. Every field is explained in [docs/ai-assistant-settings.md](docs/ai-assistant-settings.md).
 
 1. **Providers** (Models tab): add one row per provider account. Enter the API key and turn on **Enabled**.
 
@@ -111,12 +111,7 @@ When the command prints `pong`, restart bench and refresh the browser.
 
 ### Contributing
 
-This app uses `pre-commit` (ruff, eslint, prettier):
-
-```bash
-cd apps/ai_assistant
-pre-commit install
-```
+Developer setup and rules are in [CLAUDE.md](CLAUDE.md).
 
 ### License
 

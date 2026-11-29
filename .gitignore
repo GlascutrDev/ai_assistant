@@ -54,3 +54,7 @@ jspm_packages/
 # Aider AI Chat
 .aider*
 .claude/settings.local.json
+
+.claude/ 
+CLAUDE.md
+SPEC.md

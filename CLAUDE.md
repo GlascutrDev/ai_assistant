@@ -10,6 +10,9 @@ Frappe v16 app (Python 3.14). A chat assistant in Desk that acts **as the signed
 Desk (any page) ── chat drawer (public/js/ai_assistant.bundle.js) · /desk/ai-assistant
    │ mic: MediaRecorder ─► POST api.chat.transcribe ─► speech model ─► editable transcript
    │ files: upload/drag/paste ─► POST api.chat.upload_attachment ─► attachments/processor (queue short)
+   │ rating: POST api.chat.rate_message ─► services/feedback ─► AI Feedback (Down + comment ─► memory.from_feedback)
+   │ Settings actions (System Manager): POST api.settings.test_provider ─► llm/connection
+   │     · rebuild_index ─► rag.indexer.rebuild_all (queue long) · run_evaluation ─► evals/runner (queue long)
    │ POST api.chat.send_message / decide_action / cancel_turn     ▲ publish_realtime("ai_assistant_stream",
    ▼                                                              │   user=…): token · step · confirmation · done
 api/chat.py ─ guard (enabled, role, budget, one turn per thread) ─► frappe.enqueue(queue="long")  (runs as the user)
@@ -87,7 +90,8 @@ Update this diagram whenever you add a DocType, tool, node, middleware, evaluato
 | Build JS | `bench build --app ai_assistant` |
 | Evaluation run (test site, LangSmith on) | `bench --site today-test.localhost execute ai_assistant.evals.runner.run [--kwargs "{'target_model': '<profile_id>'}"]` |
 | Rebuild RAG index | `bench --site today.localhost execute ai_assistant.rag.indexer.rebuild_all` |
-| Lint/format | `cd apps/ai_assistant && pre-commit run --all-files` (ruff, tabs, line 110) |
+| Set up git hooks (once per clone) | `cd apps/ai_assistant && pre-commit install` |
+| Lint/format | `cd apps/ai_assistant && pre-commit run --all-files` (ruff, eslint, prettier; tabs, line 110) |
 
 ## Non-negotiable rules
 
@@ -125,7 +129,8 @@ Update this diagram whenever you add a DocType, tool, node, middleware, evaluato
 
 - **`CLAUDE.md`:** the diagram and actionable rules.
 - **`README.md`:** for users and administrators (setup of providers and models, using the chat, confirming actions). No internals.
-- **Per-module `README.md`** (purpose, public API, invariants, how to test): `agent/`, `tools/`, `llm/`, `rag/`, `persistence/`, `api/`, `services/`, `attachments/`, `evals/`, `observability/`. Add one when you create the module.
+- **Per-module `README.md`** (purpose, public API, invariants, how to test): `agent/`, `tools/`, `llm/`, `rag/`, `persistence/`, `api/`, `services/`, `attachments/`, `evals/`, `observability/`, `public/js/` (chat UI). Add one when you create the module.
+- **`docs/`:** longer guides for users and administrators, e.g. `ai-assistant-settings.md` (every Settings field). A DocType folder's `README.md` holds developer notes only.
 - **`SPEC.md`:** update when a decision changes or a §15 question is answered.
 
 ## Recipes

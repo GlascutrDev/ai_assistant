@@ -11,8 +11,10 @@ Whitelisted endpoints. Each one checks access first and then calls `services/` o
 | `chat.cancel_turn(conversation)` | POST |
 | `chat.list_conversations(limit, start)` | GET |
 | `chat.get_conversation(conversation)` | GET |
+| `chat.rate_message(message, rating, comment)`: `rating` is `Up` or `Down`; a Down comment becomes a memory | POST, 60 a minute |
 | `chat.archive_conversation(conversation)` | POST |
 | `chat.upload_attachment(conversation)` + multipart `file` | POST |
+| `chat.attachment_status(attachments)`: list of AI Attachment names | GET |
 | `chat.remove_attachment(attachment)` | POST |
 | `chat.transcribe(conversation)` + multipart `audio` | POST |
 | `chat.get_bootstrap()` | GET |
