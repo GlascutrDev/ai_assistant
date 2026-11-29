@@ -1,7 +1,7 @@
 app_name = "ai_assistant"
 app_title = "Ai Assistant"
 app_publisher = "Glascutr Limited"
-app_description = "Ai Assistant that help in my ERPNext as like as me as a logged user."
+app_description = "AI assistant for Frappe/ERPNext that works with your data using your own user permissions."
 app_email = "nazmul@glascutr.com"
 app_license = "mit"
 required_apps = []
