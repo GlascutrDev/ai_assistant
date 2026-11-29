@@ -1,5 +1,9 @@
 frappe.pages["ai-assistant"].on_page_load = function (wrapper) {
-	const page = frappe.ui.make_app_page({ parent: wrapper, title: __("AI Assistant"), single_column: true });
+	const page = frappe.ui.make_app_page({
+		parent: wrapper,
+		title: __("AI Assistant"),
+		single_column: true,
+	});
 	wrapper.ai_page = new AssistantPage(page);
 };
 
@@ -31,15 +35,22 @@ class AssistantPage {
 			return;
 		}
 		this.page.set_title(boot.assistant_name);
-		this.page.set_primary_action(__("New Chat"), () => frappe.set_route("ai-assistant"), "add");
-		this.$layout = $(`<div class="ai-page"><div class="ai-sidebar"></div><div class="ai-main flex-grow-1"></div></div>`);
+		this.page.set_primary_action(
+			__("New Chat"),
+			() => frappe.set_route("ai-assistant"),
+			"add"
+		);
+		this.$layout = $(
+			`<div class="ai-page"><div class="ai-sidebar"></div><div class="ai-main flex-grow-1"></div></div>`
+		);
 		$(this.page.body).append(this.$layout);
 		this.$sidebar = this.$layout.find(".ai-sidebar");
 		this.panel = new ai_assistant.ChatPanel({
 			parent: this.$layout.find(".ai-main"),
 			boot,
 			on_conversation: (c) => {
-				if (frappe.get_route()[1] !== c.name) frappe.router.push_state(`/desk/ai-assistant/${encodeURIComponent(c.name)}`);
+				if (frappe.get_route()[1] !== c.name)
+					frappe.router.push_state(`/desk/ai-assistant/${encodeURIComponent(c.name)}`);
 				this.refresh_list(c.name);
 			},
 		});
@@ -48,7 +59,8 @@ class AssistantPage {
 
 	open(conversation) {
 		if (!this.panel) return;
-		if (conversation && conversation !== this.panel.conversation) this.panel.load(conversation);
+		if (conversation && conversation !== this.panel.conversation)
+			this.panel.load(conversation);
 		if (!conversation) this.panel.new_chat();
 		this.refresh_list(conversation);
 	}
@@ -56,7 +68,10 @@ class AssistantPage {
 	async refresh_list(active) {
 		const rows = await ai_assistant.api.list(50);
 		this.$sidebar.empty();
-		if (!rows.length) this.$sidebar.append($(`<div class="text-muted small p-2"></div>`).text(__("No conversations yet")));
+		if (!rows.length)
+			this.$sidebar.append(
+				$(`<div class="text-muted small p-2"></div>`).text(__("No conversations yet"))
+			);
 		rows.forEach((row) => {
 			$(`<a class="ai-conv ellipsis"></a>`)
 				.text(row.title || __("Untitled"))
