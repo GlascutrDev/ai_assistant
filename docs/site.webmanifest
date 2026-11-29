@@ -1,0 +1,14 @@
+{
+  "name": "AI Assistant",
+  "short_name": "AI Assistant Docs",
+  "description": "Documentation for the AI Assistant Frappe app — a chat assistant for Frappe and ERPNext that works with your own user permissions.",
+  "start_url": "/ai_assistant/",
+  "display": "standalone",
+  "background_color": "#f8f9fa",
+  "theme_color": "#0d9488",
+  "icons": [
+    { "src": "assets/favicon-32.png", "sizes": "32x32", "type": "image/png" },
+    { "src": "assets/favicon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
