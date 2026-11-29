@@ -1,9 +1,13 @@
 app_name = "ai_assistant"
-app_title = "Ai Assistant"
+app_title = "AI Assistant"
 app_publisher = "Glascutr Limited"
-app_description = "AI assistant for Frappe/ERPNext that works with your data using your own user permissions."
+app_description = "AI assistant for Frappe and ERPNext: ask about your data, read files and prepare changes you approve, always within your own user permissions."
 app_email = "nazmul@glascutr.com"
 app_license = "mit"
+app_logo_url = "/assets/ai_assistant/images/ai-assistant-logo.svg"
+
+from . import __version__ as app_version
+
 required_apps = []
 
 after_install = "ai_assistant.install.after_install"
