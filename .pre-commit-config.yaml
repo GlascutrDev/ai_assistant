@@ -1,4 +1,4 @@
-exclude: 'node_modules|.git'
+exclude: 'node_modules|.git|^\.claude/|^misc/'
 default_stages: [pre-commit]
 fail_fast: false
 
@@ -63,7 +63,21 @@ repos:
                 ai_assistant/public/js/lib/.*
             )$
 
+  - repo: local
+    hooks:
+      - id: semgrep
+        name: semgrep
+        entry: bash -c 'export PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python && semgrep --config=https://github.com/frappe/semgrep-rules --config r/python.lang.correctness "$@"' --
+        language: system
+        types: [python]
+      - id: no-custom-perms
+        name: Block Custom DocPerm in exports and fixtures
+        entry: python scripts/check_custom_perms.py
+        language: python
+        pass_filenames: false
+        always_run: true
+
 ci:
     autoupdate_schedule: weekly
-    skip: []
+    skip: [semgrep]
     submodules: false

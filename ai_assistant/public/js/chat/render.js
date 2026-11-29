@@ -35,12 +35,17 @@ export function message(m) {
 	const $row = $(`<div class="ai-msg ai-msg-${esc(m.role)}"></div>`);
 	if (m.role === "user") {
 		$row.append($(`<div class="ai-bubble"></div>`).text(m.content));
-		if (m.input_mode === "voice") $row.find(".ai-bubble").prepend(frappe.utils.icon("mic", "xs"));
+		if (m.input_mode === "voice")
+			$row.find(".ai-bubble").prepend(frappe.utils.icon("mic", "xs"));
 	} else if (m.role === "assistant") {
 		$row.append($(`<div class="ai-bubble"></div>`).append(markdown(m.content)));
 		if (m.name) $row.append(feedback(m));
 		if (m.langsmith_run_id) {
-			$row.append(`<div class="ai-meta text-muted small">${__("Trace")}: ${esc(m.langsmith_run_id)}</div>`);
+			$row.append(
+				`<div class="ai-meta text-muted small">${__("Trace")}: ${esc(
+					m.langsmith_run_id
+				)}</div>`
+			);
 		}
 	} else {
 		$row.append($(`<div class="ai-note text-muted small"></div>`).text(m.content));
@@ -51,12 +56,19 @@ export function message(m) {
 function feedback(m) {
 	const $bar = $(`<div class="ai-feedback text-muted small"></div>`);
 	const button = (rating, icon, title) =>
-		$(`<button class="btn btn-xs btn-link" aria-label="${esc(title)}" title="${esc(title)}"></button>`)
+		$(
+			`<button class="btn btn-xs btn-link" aria-label="${esc(title)}" title="${esc(
+				title
+			)}"></button>`
+		)
 			.toggleClass("text-primary", m.rating === rating)
 			.attr("aria-pressed", m.rating === rating ? "true" : "false")
 			.append(frappe.utils.icon(icon, "xs"))
 			.on("click", () => rate(m, rating, $bar));
-	return $bar.append(button("Up", "thumbs-up", __("Good answer")), button("Down", "thumbs-down", __("Bad answer")));
+	return $bar.append(
+		button("Up", "thumbs-up", __("Good answer")),
+		button("Down", "thumbs-down", __("Bad answer"))
+	);
 }
 
 function rate(m, rating, $bar) {
@@ -64,11 +76,16 @@ function rate(m, rating, $bar) {
 		api.rate(m.name, rating, comment).then((r) => {
 			m.rating = rating;
 			$bar.replaceWith(feedback(m));
-			if (r.memory) frappe.show_alert({ message: __("Saved to your memories"), indicator: "green" });
+			if (r.memory)
+				frappe.show_alert({ message: __("Saved to your memories"), indicator: "green" });
 		});
 	if (rating === "Up") return send(null);
 	frappe.prompt(
-		{ fieldname: "comment", fieldtype: "Small Text", label: __("What was wrong? (saved to your memories)") },
+		{
+			fieldname: "comment",
+			fieldtype: "Small Text",
+			label: __("What was wrong? (saved to your memories)"),
+		},
 		(values) => send(values.comment || null),
 		__("Bad answer"),
 		__("Send")
@@ -78,9 +95,13 @@ function rate(m, rating, $bar) {
 export function tool_step(name, status, error) {
 	const icon = { ok: "check", denied: "lock", error: "close" }[status] || "refresh";
 	const $step = $(`<div class="ai-step text-muted small" data-tool="${esc(name)}"></div>`);
-	$step.append(frappe.utils.icon(icon, "xs")).append($("<span></span>").text(" " + tool_label(name)));
-	if (status === "denied") $step.append($("<span></span>").text(" — " + __("permission denied")));
-	if (status === "error" && error) $step.append($(`<span class="text-danger"></span>`).text(" — " + error));
+	$step
+		.append(frappe.utils.icon(icon, "xs"))
+		.append($("<span></span>").text(" " + tool_label(name)));
+	if (status === "denied")
+		$step.append($("<span></span>").text(" — " + __("permission denied")));
+	if (status === "error" && error)
+		$step.append($(`<span class="text-danger"></span>`).text(" — " + error));
 	return $step;
 }
 
@@ -99,7 +120,9 @@ export function action_card(card, handlers) {
 		: "";
 	const $card = $(`
 		<div class="ai-card" data-name="${esc(card.name)}">
-			<div class="ai-card-title">${esc(__("Confirm"))}: ${esc(operation_label(card.operation))} ${target}</div>
+			<div class="ai-card-title">${esc(__("Confirm"))}: ${esc(
+		operation_label(card.operation)
+	)} ${target}</div>
 			<div class="ai-card-diff"></div>
 			<div class="ai-card-actions">
 				<button class="btn btn-xs btn-primary ai-approve">${esc(__("Approve"))}</button>

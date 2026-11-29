@@ -45,7 +45,8 @@ def run(evaluation_run: str | None = None, target_model: str | None = None):
 	try:
 		doc.db_set({"status": "Running", "started_at": now_datetime()})
 		_commit()
-		frappe.set_user(conf.evaluation_user)
+		# Runs the evaluation as the non-admin evaluation user so permission checks are real.
+		frappe.set_user(conf.evaluation_user)  # nosemgrep
 		scores, examples, url = _evaluate(doc.target_model)
 		doc.db_set(
 			{
@@ -61,7 +62,7 @@ def run(evaluation_run: str | None = None, target_model: str | None = None):
 		frappe.log_error("AI Assistant evaluation failed")
 		doc.db_set({"status": "Failed", "error": str(e)[:2000], "finished_at": now_datetime()})
 	finally:
-		frappe.set_user(admin)
+		frappe.set_user(admin)  # nosemgrep
 		_commit()
 	return doc.name
 
@@ -219,4 +220,5 @@ def _experiment_url(client, results) -> str | None:
 
 def _commit():
 	if not frappe.in_test:
-		frappe.db.commit()
+		# Mid-job commit: makes the new status visible to other requests while the job runs.
+		frappe.db.commit()  # nosemgrep

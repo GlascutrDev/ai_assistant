@@ -19,7 +19,8 @@ def run(automation: str, doctype: str | None = None, docname: str | None = None)
 		return
 	if not frappe.db.get_value("User", doc.user, "enabled"):
 		return _finish(doc, "Skipped", error=_("The owner's user is disabled."))
-	frappe.set_user(doc.user)
+	# An automation runs with its owner's permissions.
+	frappe.set_user(doc.user)  # nosemgrep
 	reason = _refusal(doc, doctype, docname)
 	if reason:
 		return _finish(doc, "Skipped", error=reason)
@@ -120,4 +121,5 @@ def _finish(doc, status: str, conv: str | None = None, error: str | None = None)
 		update_modified=False,
 	)
 	if not frappe.in_test:
-		frappe.db.commit()
+		# Mid-job commit: makes the new status visible to other requests while the job runs.
+		frappe.db.commit()  # nosemgrep

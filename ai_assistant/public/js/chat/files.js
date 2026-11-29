@@ -37,18 +37,30 @@ export class FilesExtension {
 	async add(file) {
 		const boot = this.panel.boot;
 		if (this.items.length >= boot.max_files_per_message) {
-			frappe.show_alert({ message: __("Too many files for one message."), indicator: "orange" });
+			frappe.show_alert({
+				message: __("Too many files for one message."),
+				indicator: "orange",
+			});
 			return;
 		}
 		if (file.size > boot.max_file_size_mb * 1024 * 1024) {
-			frappe.show_alert({ message: __("File too large: {0}", [file.name]), indicator: "orange" });
+			frappe.show_alert({
+				message: __("File too large: {0}", [file.name]),
+				indicator: "orange",
+			});
 			return;
 		}
 		const item = { file_name: file.name, status: "Uploading" };
 		this.items.push(item);
 		this.render();
 		try {
-			const r = await api.upload(this.panel.conversation, file, "file", "upload_attachment", this.panel.agent_args());
+			const r = await api.upload(
+				this.panel.conversation,
+				file,
+				"file",
+				"upload_attachment",
+				this.panel.agent_args()
+			);
 			Object.assign(item, { name: r.attachment, status: r.status, added: Date.now() });
 			this.watch();
 			if (!this.panel.conversation) {
@@ -88,8 +100,15 @@ export class FilesExtension {
 		}
 		const rows = await api.attachment_status(pending.map((i) => i.name)).catch(() => []);
 		rows.forEach((row) => this.on_status(row));
-		const stuck = this.pending().filter((i) => i.status === "Uploaded" && Date.now() - i.added > STUCK_AFTER);
-		stuck.forEach((i) => (i.error = __("Processing has not started. The background workers may be stopped.")));
+		const stuck = this.pending().filter(
+			(i) => i.status === "Uploaded" && Date.now() - i.added > STUCK_AFTER
+		);
+		stuck.forEach(
+			(i) =>
+				(i.error = __(
+					"Processing has not started. The background workers may be stopped."
+				))
+		);
 		if (stuck.length) this.render();
 	}
 
@@ -97,7 +116,10 @@ export class FilesExtension {
 		const waiting = this.items.some((i) => !["Ready", "Failed"].includes(i.status));
 		if (waiting) {
 			this.check();
-			frappe.show_alert({ message: __("Wait until the files are ready."), indicator: "orange" });
+			frappe.show_alert({
+				message: __("Wait until the files are ready."),
+				indicator: "orange",
+			});
 		}
 		return waiting;
 	}

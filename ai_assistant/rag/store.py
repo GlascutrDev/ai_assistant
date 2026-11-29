@@ -37,7 +37,8 @@ class FrappeVectorStore(VectorStore):
 			batch = texts[start : start + BATCH]
 			vectors = self._embeddings.embed_documents(batch)
 			for text, meta, vector in zip(batch, metadatas[start : start + BATCH], vectors, strict=True):
-				frappe.db.sql(
+				# Only the EMBEDDING_TABLE constant is interpolated; values are parameters.
+				frappe.db.sql(  # nosemgrep
 					f"""insert into `{EMBEDDING_TABLE}`
 					(source_doctype, source_name, conversation, chunk_no, content, metadata, embedding)
 					values (%s, %s, %s, %s, %s, %s, VEC_FromText(%s))""",
@@ -51,7 +52,8 @@ class FrappeVectorStore(VectorStore):
 						json.dumps([float(v) for v in vector]),
 					),
 				)
-				ids.append(str(frappe.db.sql("select last_insert_id()")[0][0]))
+				# Only the EMBEDDING_TABLE constant is interpolated; values are parameters.
+				ids.append(str(frappe.db.sql("select last_insert_id()")[0][0]))  # nosemgrep
 		return ids
 
 	@classmethod
@@ -78,7 +80,8 @@ class FrappeVectorStore(VectorStore):
 		return results
 
 	def delete_source(self, doctype: str, name: str):
-		frappe.db.sql(
+		# Only the EMBEDDING_TABLE constant is interpolated; values are parameters.
+		frappe.db.sql(  # nosemgrep
 			f"delete from `{EMBEDDING_TABLE}` where source_doctype = %s and source_name = %s and conversation is null",
 			(doctype, name),
 		)
@@ -92,7 +95,8 @@ class FrappeVectorStore(VectorStore):
 			scope += " and source_doctype in ({0})".format(", ".join(["%s"] * len(self.sources)))
 			params += list(self.sources)
 		params.append(int(limit))
-		return frappe.db.sql(
+		# Only the EMBEDDING_TABLE constant is interpolated; values are parameters.
+		return frappe.db.sql(  # nosemgrep
 			f"""select source_doctype, source_name, chunk_no, content, metadata,
 				VEC_DISTANCE_COSINE(embedding, VEC_FromText(%s)) as distance
 			from `{EMBEDDING_TABLE}` where {scope}

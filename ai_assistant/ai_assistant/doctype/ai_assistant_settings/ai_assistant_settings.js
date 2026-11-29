@@ -13,7 +13,11 @@ frappe.ui.form.on("AI Assistant Settings", {
 		set_model_options(frm);
 		frm.add_custom_button(__("Test Connection"), () => test_connection(frm), __("Actions"));
 		frm.add_custom_button(__("Run Evaluation"), () => run_evaluation(frm), __("Actions"));
-		frm.add_custom_button(__("Rebuild Knowledge Index"), () => rebuild_index(frm), __("Actions"));
+		frm.add_custom_button(
+			__("Rebuild Knowledge Index"),
+			() => rebuild_index(frm),
+			__("Actions")
+		);
 		if (frm.doc.index_stale) {
 			frm.dashboard.set_headline(
 				__("The knowledge index is stale. Rebuild it to turn search back on."),
@@ -33,7 +37,6 @@ frappe.ui.form.on("AI Model Profile", {
 });
 
 function set_model_options(frm) {
-	frm = frm.doc ? frm : cur_frm;
 	for (const [fieldname, type] of Object.entries(MODEL_PICKERS)) {
 		const options = (frm.doc.models || [])
 			.filter((row) => row.model_type === type && row.profile_id)
@@ -54,7 +57,13 @@ function test_connection(frm) {
 		return;
 	}
 	frappe.prompt(
-		{ fieldname: "label", fieldtype: "Select", label: __("Provider"), options: labels, reqd: 1 },
+		{
+			fieldname: "label",
+			fieldtype: "Select",
+			label: __("Provider"),
+			options: labels,
+			reqd: 1,
+		},
 		({ label }) =>
 			ensure_saved(frm).then(() =>
 				frappe
@@ -70,7 +79,11 @@ function show_test_result(label, r) {
 	const body = r.ok
 		? __("{0} answered with profile {1}: {2}", [label, r.profile, r.detail])
 		: r.error;
-	frappe.msgprint({ title, message: frappe.utils.escape_html(body), indicator: r.ok ? "green" : "red" });
+	frappe.msgprint({
+		title,
+		message: frappe.utils.escape_html(body),
+		indicator: r.ok ? "green" : "red",
+	});
 }
 
 function run_evaluation(frm) {

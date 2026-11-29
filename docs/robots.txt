@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://glascutrdev.github.io/ai_assistant/sitemap.xml

@@ -10,7 +10,8 @@ PATH = os.path.join(os.path.dirname(__file__), "dataset.json")
 
 
 def load() -> list[dict]:
-	with open(PATH) as f:
+	# PATH is a constant file next to this module.
+	with open(PATH) as f:  # nosemgrep
 		return json.load(f)
 
 

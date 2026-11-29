@@ -30,7 +30,16 @@ frappe.query_reports["AI Usage Summary"] = {
 			fieldname: "purpose",
 			label: __("Purpose"),
 			fieldtype: "Select",
-			options: ["", "agent", "summary", "title", "embedding", "evaluation", "transcription", "test"],
+			options: [
+				"",
+				"agent",
+				"summary",
+				"title",
+				"embedding",
+				"evaluation",
+				"transcription",
+				"test",
+			],
 		},
 	],
 };

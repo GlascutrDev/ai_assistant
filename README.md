@@ -1,4 +1,8 @@
-## AI Assistant 
+<p align="center">
+  <img src="docs/assets/logo.svg" width="96" alt="AI Assistant logo: a chat bubble with a sparkle">
+</p>
+
+## AI Assistant
 
 A chat assistant in Frappe/ERPNext Desk that works **as the signed-in user**. It can see and do only what that user can see and do in Desk.
 
@@ -20,8 +24,8 @@ With the assistant you can:
 ### Installation
 
 ```bash
-cd $PATH_TO_YOUR_BENCH
-bench get-app $URL_OF_THIS_REPO --branch main
+
+bench get-app https://github.com/GlascutrDev/ai_assistant.git --branch main
 bench setup requirements --python
 bench --site <your-site> install-app ai_assistant
 bench build --app ai_assistant
@@ -108,6 +112,19 @@ node -e 'fetch(process.argv[1]+"/api/method/ping").then(r=>r.text()).then(consol
 - Certificate error (self-signed HTTPS): set `NODE_EXTRA_CA_CERTS=/path/to/ca.pem` for the socketio process in `config/supervisor.conf`, or use a trusted certificate (`bench setup lets-encrypt`).
 
 When the command prints `pong`, restart bench and refresh the browser.
+
+### Documentation
+
+Full documentation, including the Settings reference, Privacy Policy and Terms of Service: [glascutrdev.github.io/ai_assistant](https://glascutrdev.github.io/ai_assistant/).
+
+### Note on record events
+
+The app registers `doc_events` for every DocType (`"*"`). Two features need it: the knowledge base re-indexes a record when it changes, and automations can start when any record is created, changed, submitted or cancelled. Each handler returns at once unless that DocType is an enabled knowledge source or has an enabled automation, and the result of that check is cached.
+
+### Support
+
+- Open an [issue](https://github.com/GlascutrDev/ai_assistant/issues) on GitHub.
+- Contact **Glascutr Limited** at [nazmul@glascutr.com](mailto:nazmul@glascutr.com).
 
 ### Contributing
 

@@ -83,29 +83,53 @@ export class ChatPanel {
 		const agents = this.boot.agents || [];
 		this.$agent_bar.empty();
 		if (this.conversation) {
-			if (title) this.$agent_bar.append($(`<div class="ai-agent-label text-muted small"></div>`).text(__("Agent: {0}", [title])));
+			if (title)
+				this.$agent_bar.append(
+					$(`<div class="ai-agent-label text-muted small"></div>`).text(
+						__("Agent: {0}", [title])
+					)
+				);
 			return;
 		}
 		if (!agents.length) return;
-		const $select = $(`<select class="form-control input-xs ai-agent-select" aria-label="${__("Agent")}"></select>`);
-		if (!agents.some((a) => a.is_default)) $select.append($("<option></option>").val("").text(__("General assistant")));
-		agents.forEach((a) => $select.append($("<option></option>").val(a.name).text(a.title).attr("title", a.description || "")));
+		const $select = $(
+			`<select class="form-control input-xs ai-agent-select" aria-label="${__(
+				"Agent"
+			)}"></select>`
+		);
+		if (!agents.some((a) => a.is_default))
+			$select.append($("<option></option>").val("").text(__("General assistant")));
+		agents.forEach((a) =>
+			$select.append(
+				$("<option></option>")
+					.val(a.name)
+					.text(a.title)
+					.attr("title", a.description || "")
+			)
+		);
 		$select.val(this.agent || "").on("change", () => {
 			this.agent = $select.val() || null;
 			const chosen = agents.find((a) => a.name === this.agent);
 			this.$agent_bar.find(".ai-agent-desc").text(chosen?.description || "");
 		});
 		const chosen = agents.find((a) => a.name === this.agent);
-		this.$agent_bar.append($select, $(`<div class="ai-agent-desc text-muted small"></div>`).text(chosen?.description || ""));
+		this.$agent_bar.append(
+			$select,
+			$(`<div class="ai-agent-desc text-muted small"></div>`).text(chosen?.description || "")
+		);
 	}
 
 	show_empty() {
 		this.render_agent_bar();
-		this.$messages.empty().append(
-			$(`<div class="ai-empty text-muted"></div>`).text(
-				__("Ask about your data, or ask me to prepare a change. I can only see and do what you can.")
-			)
-		);
+		this.$messages
+			.empty()
+			.append(
+				$(`<div class="ai-empty text-muted"></div>`).text(
+					__(
+						"Ask about your data, or ask me to prepare a change. I can only see and do what you can."
+					)
+				)
+			);
 	}
 
 	new_chat() {
@@ -138,7 +162,9 @@ export class ChatPanel {
 
 	render_cards(cards) {
 		this.$cards.empty();
-		(cards || []).forEach((card) => this.$cards.append(render.action_card(card, this.card_handlers())));
+		(cards || []).forEach((card) =>
+			this.$cards.append(render.action_card(card, this.card_handlers()))
+		);
 		if ((cards || []).length) this.scroll();
 	}
 
@@ -152,14 +178,26 @@ export class ChatPanel {
 		}
 		this.set_busy(true);
 		this.$messages.find(".ai-empty").remove();
-		this.$messages.append(render.message({ role: "user", content: text, input_mode: extra.voice_attachment ? "voice" : "text" }));
+		this.$messages.append(
+			render.message({
+				role: "user",
+				content: text,
+				input_mode: extra.voice_attachment ? "voice" : "text",
+			})
+		);
 		this.$input.val("");
 		this.stop_typing();
 		this.stream_text = "";
 		this.show_thinking(true);
 		this.early_events = this.conversation ? null : [];
 		try {
-			const r = await api.send({ text, conversation: this.conversation, context: this.desk_context(), ...this.agent_args(), ...extra });
+			const r = await api.send({
+				text,
+				conversation: this.conversation,
+				context: this.desk_context(),
+				...this.agent_args(),
+				...extra,
+			});
 			this.extensions.forEach((x) => x.sent?.());
 			if (!this.conversation) {
 				this.conversation = r.conversation;
@@ -182,9 +220,9 @@ export class ChatPanel {
 		this.$messages.find(".ai-thinking").remove();
 		if (on) {
 			this.$messages.append(
-				$(`<div class="ai-thinking text-muted small"><span class="ai-dots"></span></div>`).prepend(
-					document.createTextNode(__("Thinking"))
-				)
+				$(
+					`<div class="ai-thinking text-muted small"><span class="ai-dots"></span></div>`
+				).prepend(document.createTextNode(__("Thinking")))
 			);
 			this.scroll();
 		}
@@ -212,7 +250,10 @@ export class ChatPanel {
 			this.$messages.append(render.tool_step(data.tool, null));
 			this.show_thinking(true);
 		} else if (data.type === "tool_result") {
-			this.$messages.find(`.ai-step[data-tool="${CSS.escape(data.tool)}"]`).last().replaceWith(render.tool_step(data.tool, data.status, data.error));
+			this.$messages
+				.find(`.ai-step[data-tool="${CSS.escape(data.tool)}"]`)
+				.last()
+				.replaceWith(render.tool_step(data.tool, data.status, data.error));
 		} else if (data.type === "confirmation" || data.type === "done" || data.type === "error") {
 			this.after_typing(() => {
 				this.stream_text = "";
@@ -227,10 +268,14 @@ export class ChatPanel {
 	show_offline(on) {
 		const $note = this.$wrapper.find(".ai-offline").toggleClass("hidden", !on);
 		if (!on) return;
-		let text = __("Live streaming is not connected, so replies appear only when they are complete.");
+		let text = __(
+			"Live streaming is not connected, so replies appear only when they are complete."
+		);
 		// Frappe's socket server accepts only the site name (or localhost) as the host, not an IP.
 		if (!["localhost", "127.0.0.1", frappe.boot.sitename].includes(location.hostname)) {
-			const url = `${location.protocol}//${frappe.boot.sitename}${location.port ? ":" + location.port : ""}`;
+			const url = `${location.protocol}//${frappe.boot.sitename}${
+				location.port ? ":" + location.port : ""
+			}`;
 			text += " " + __("Open the site at {0} to see replies as they are written.", [url]);
 		}
 		if (this.socket_error) text += ` (${this.socket_error})`;
@@ -282,7 +327,9 @@ export class ChatPanel {
 		let $bubble = this.$messages.find(".ai-streaming .ai-bubble");
 		if (!$bubble.length) {
 			$bubble = $(`<div class="ai-bubble"></div>`);
-			$(`<div class="ai-msg ai-msg-assistant ai-streaming"></div>`).append($bubble).appendTo(this.$messages);
+			$(`<div class="ai-msg ai-msg-assistant ai-streaming"></div>`)
+				.append($bubble)
+				.appendTo(this.$messages);
 		}
 		return $bubble;
 	}
@@ -297,14 +344,25 @@ export class ChatPanel {
 			approve: (card) => decide(card, "approve"),
 			reject: (card) =>
 				frappe.prompt(
-					{ fieldname: "message", fieldtype: "Small Text", label: __("Reason (optional)") },
+					{
+						fieldname: "message",
+						fieldtype: "Small Text",
+						label: __("Reason (optional)"),
+					},
 					({ message }) => decide(card, "reject", { message }),
 					__("Reject")
 				),
 			edit: (card) => {
 				const dialog = new frappe.ui.Dialog({
 					title: __("Edit before approving"),
-					fields: [{ fieldname: "args", fieldtype: "Code", options: "JSON", label: __("Arguments") }],
+					fields: [
+						{
+							fieldname: "args",
+							fieldtype: "Code",
+							options: "JSON",
+							label: __("Arguments"),
+						},
+					],
 					primary_action_label: __("Approve with changes"),
 					primary_action: ({ args }) => {
 						let edited;
@@ -318,7 +376,10 @@ export class ChatPanel {
 						decide(card, "edit", { edited_args: edited });
 					},
 				});
-				dialog.set_value("args", JSON.stringify(JSON.parse(card.proposed_args || "{}"), null, 2));
+				dialog.set_value(
+					"args",
+					JSON.stringify(JSON.parse(card.proposed_args || "{}"), null, 2)
+				);
 				dialog.show();
 			},
 		};
@@ -353,7 +414,12 @@ export class ChatPanel {
 		if (!this.conversation || Date.now() - this.last_event < WATCH_INTERVAL) return;
 		if (!frappe.realtime.socket?.connected) this.show_offline(true);
 		const data = await api.load(this.conversation).catch(() => null);
-		if (data && this.busy && data.conversation.name === this.conversation && data.conversation.status !== "Running") {
+		if (
+			data &&
+			this.busy &&
+			data.conversation.name === this.conversation &&
+			data.conversation.status !== "Running"
+		) {
 			this.stream_text = "";
 			this.render_all(data);
 		}

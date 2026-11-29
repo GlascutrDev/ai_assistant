@@ -127,7 +127,7 @@ def _html_text(html: str) -> str:
 	title = soup.title.get_text(" ", strip=True) if soup.title else ""
 	main = soup.find("main") or soup.find("article") or soup.body or soup
 	lines = [line.strip() for line in main.get_text("\n").splitlines()]
-	return "\n".join(filter(None, [title, *lines]))
+	return "\n".join(line for line in [title, *lines] if line)
 
 
 def _digest(text: str) -> str:

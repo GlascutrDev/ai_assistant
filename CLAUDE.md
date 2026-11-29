@@ -130,8 +130,16 @@ Update this diagram whenever you add a DocType, tool, node, middleware, evaluato
 - **`CLAUDE.md`:** the diagram and actionable rules.
 - **`README.md`:** for users and administrators (setup of providers and models, using the chat, confirming actions). No internals.
 - **Per-module `README.md`** (purpose, public API, invariants, how to test): `agent/`, `tools/`, `llm/`, `rag/`, `persistence/`, `api/`, `services/`, `attachments/`, `evals/`, `observability/`, `public/js/` (chat UI). Add one when you create the module.
-- **`docs/`:** longer guides for users and administrators, e.g. `ai-assistant-settings.md` (every Settings field). A DocType folder's `README.md` holds developer notes only.
+- **`docs/`:** the public GitHub Pages site (glascutrdev.github.io/ai_assistant). `index.html` loads one markdown file per page from its `PAGES` map; a page opens at `?page=<key>`. Pages: `product_overview.md`, `user_guide.md`, `ai-assistant-settings.md`, `privacy_policy.md`, `terms_of_service.md`. Add a new page to `PAGES`, the sidebar nav and `sitemap.xml`. Nothing internal goes in `docs/`; internal references go in `.claude/references/` (e.g. the Marketplace publishing guidelines). A DocType folder's `README.md` holds developer notes only.
 - **`SPEC.md`:** update when a decision changes or a §15 question is answered.
+
+## Releases (Frappe Cloud Marketplace)
+
+- Every release PR to `main`: bump `__version__` in `ai_assistant/__init__.py` (semver) and add `ai_assistant/change_log/v{MAJOR}/v{MAJOR}_{MINOR}_{PATCH}.md` in the same PR. Merging it makes `tag_and_release.yml` create the tag and GitHub Release. Never reuse a version or delete an old changelog.
+- Before a release: `python3 .claude/references/marketplace_audit.py .` must report no FAIL, and Semgrep (`linter.yml`) must pass. Suppress a Semgrep finding only when it is a false positive: `# nosemgrep` on the line, with the reason in a comment above.
+- One summary sentence in four places, kept identical: `app_description` (hooks.py), `description` (pyproject.toml), the Marketplace Summary, and the meta description in `docs/index.html`.
+- `[tool.bench.frappe-dependencies]` in pyproject.toml is a range (`>=16.0.0,<17.0.0`); never pin it, and never put `frappe` or other Frappe apps in `[project.dependencies]`.
+- DocType permissions use `Desk User`, never `All`. No `Custom DocPerm` in fixtures or exports (`scripts/check_custom_perms.py` blocks it).
 
 ## Recipes
 

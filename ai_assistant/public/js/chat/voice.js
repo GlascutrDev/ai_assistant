@@ -7,13 +7,20 @@ export class VoiceExtension {
 	mount(panel) {
 		this.panel = panel;
 		this.attachment = null;
-		if (!panel.boot.voice_enabled || !navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return;
+		if (
+			!panel.boot.voice_enabled ||
+			!navigator.mediaDevices?.getUserMedia ||
+			!window.MediaRecorder
+		)
+			return;
 		this.$button = $(`<button class="btn btn-sm btn-default ai-mic"></button>`)
 			.attr("title", __("Speak your question"))
 			.append(frappe.utils.icon("mic", "sm"))
 			.appendTo(panel.$wrapper.find(".ai-tools-left"))
 			.on("click", () => (this.recorder ? this.stop() : this.start()));
-		this.$timer = $(`<span class="ai-timer text-muted small hidden"></span>`).insertAfter(this.$button);
+		this.$timer = $(`<span class="ai-timer text-muted small hidden"></span>`).insertAfter(
+			this.$button
+		);
 		panel.$input.on("input", () => {
 			if (!panel.$input.val().trim()) this.attachment = null;
 		});
@@ -23,10 +30,14 @@ export class VoiceExtension {
 		try {
 			this.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
 		} catch {
-			frappe.msgprint(__("The browser did not allow the microphone. HTTPS is needed outside localhost."));
+			frappe.msgprint(
+				__("The browser did not allow the microphone. HTTPS is needed outside localhost.")
+			);
 			return;
 		}
-		const type = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "audio/mp4";
+		const type = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+			? "audio/webm;codecs=opus"
+			: "audio/mp4";
 		this.chunks = [];
 		this.started = Date.now();
 		this.recorder = new MediaRecorder(this.stream, { mimeType: type });
@@ -57,7 +68,11 @@ export class VoiceExtension {
 			analyser.getFloatTimeDomainData(samples);
 			const level = Math.sqrt(samples.reduce((sum, v) => sum + v * v, 0) / samples.length);
 			if (level > SILENCE_LEVEL) quiet_since = Date.now();
-			if (Date.now() - quiet_since > SILENCE_SECONDS * 1000 && Date.now() - this.started > 1500) this.stop();
+			if (
+				Date.now() - quiet_since > SILENCE_SECONDS * 1000 &&
+				Date.now() - this.started > 1500
+			)
+				this.stop();
 			else requestAnimationFrame(check);
 		};
 		check();

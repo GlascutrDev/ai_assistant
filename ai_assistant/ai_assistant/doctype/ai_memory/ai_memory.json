@@ -75,7 +75,7 @@
  "issingle": 0,
  "istable": 0,
  "links": [],
- "modified": "2026-11-08 12:00:00.000000",
+ "modified": "2026-11-29 18:15:00.000000",
  "modified_by": "Administrator",
  "module": "Ai Assistant",
  "name": "AI Memory",
@@ -101,7 +101,7 @@
    "print": 0,
    "read": 1,
    "report": 0,
-   "role": "All",
+   "role": "Desk User",
    "share": 0,
    "write": 1
   }
