@@ -48,7 +48,8 @@ def send_email(
 	)
 
 
-def precheck(args: dict):
+# `args` is the tool-call payload; the name is part of the extension contract (tools/__init__.py).
+def precheck(args: dict):  # nosemgrep
 	"""See ai_assistant.tools.preview.precheck."""
 	_checked(args)
 

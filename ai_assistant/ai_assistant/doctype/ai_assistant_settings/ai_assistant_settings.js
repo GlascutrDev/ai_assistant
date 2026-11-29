@@ -33,7 +33,6 @@ frappe.ui.form.on("AI Model Profile", {
 });
 
 function set_model_options(frm) {
-	frm = frm.doc ? frm : cur_frm;
 	for (const [fieldname, type] of Object.entries(MODEL_PICKERS)) {
 		const options = (frm.doc.models || [])
 			.filter((row) => row.model_type === type && row.profile_id)

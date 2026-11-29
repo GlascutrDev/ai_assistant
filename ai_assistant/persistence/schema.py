@@ -84,7 +84,8 @@ def create_embedding_table(dim: int, drop: bool = False):
 def embedding_table_dimensions() -> int | None:
 	if not table_exists(EMBEDDING_TABLE):
 		return None
-	row = frappe.db.sql(f"SHOW COLUMNS FROM `{EMBEDDING_TABLE}` LIKE 'embedding'", as_dict=True)
+	# Only the EMBEDDING_TABLE constant is interpolated; values are parameters.
+	row = frappe.db.sql(f"SHOW COLUMNS FROM `{EMBEDDING_TABLE}` LIKE 'embedding'", as_dict=True)  # nosemgrep
 	if not row:
 		return None
 	col_type = row[0]["Type"]

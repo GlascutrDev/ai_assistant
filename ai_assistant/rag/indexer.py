@@ -98,7 +98,6 @@ def rebuild_all():
 				sync(row.source_doctype, name)
 	for name in frappe.get_all(loaders.KNOWLEDGE_DOCTYPE, filters={"enabled": 1}, pluck="name"):
 		sync(loaders.KNOWLEDGE_DOCTYPE, name)
-	frappe.db.commit()
 
 
 def reindex_changed_sources():

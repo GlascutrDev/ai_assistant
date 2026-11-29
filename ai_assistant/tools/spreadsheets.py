@@ -105,15 +105,18 @@ def write_spreadsheet(
 	)
 
 
-def precheck(args: dict):
+# `args` is the tool-call payload; the name is part of the extension contract (tools/__init__.py).
+def precheck(args: dict):  # nosemgrep
 	"""See ai_assistant.tools.preview.precheck."""
 	guard.check("File", "create")
 	build(args)
 
 
-def preview_rows(args: dict) -> tuple[list[str], list[tuple]]:
+def preview_rows(args: dict) -> tuple[list[str], list[tuple]]:  # nosemgrep
 	name, _data, summary = build(args)
-	rows = [(name, s["sheet"], s["rows"], ", ".join(map(str, s["sample"]))[:300]) for s in summary["sheets"]]
+	rows = [
+		(name, s["sheet"], s["rows"], ", ".join(str(v) for v in s["sample"])[:300]) for s in summary["sheets"]
+	]
 	rows += [(name, e.get("sheet") or "", e.get("cell"), e.get("value")) for e in args.get("edits") or []]
 	return ["File", "Sheet", "Rows or cell", "First row or value"], rows
 

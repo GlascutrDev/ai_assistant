@@ -1,6 +1,7 @@
 from dataclasses import dataclass, field
 
 import frappe
+from frappe import _
 
 
 @dataclass
@@ -22,6 +23,6 @@ def of(runtime=None) -> TurnContext:
 	context = getattr(runtime, "context", None)
 	if context is not None:
 		if context.user != frappe.session.user:
-			frappe.throw("Turn context user does not match the session user.", frappe.PermissionError)
+			frappe.throw(_("Turn context user does not match the session user."), frappe.PermissionError)
 		return context
 	return TurnContext(user=frappe.session.user, lang=frappe.local.lang or "en")

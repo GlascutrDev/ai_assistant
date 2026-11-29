@@ -130,7 +130,8 @@ def process(attachment: str):
 		att.db_set({"status": "Failed", "error": str(e)[:500] or _("The file could not be read.")})
 	_publish(att)
 	if not frappe.in_test:
-		frappe.db.commit()
+		# Mid-job commit: makes the new status visible to other requests while the job runs.
+		frappe.db.commit()  # nosemgrep
 
 
 def for_message(conv, names: list[str] | None) -> list[str]:
@@ -216,7 +217,8 @@ def purge_conversation(name: str):
 			for row in frappe.get_all(doctype, filters={"conversation": name}, pluck="name"):
 				frappe.delete_doc(doctype, row, ignore_permissions=True, force=True)
 		if schema.table_exists(EMBEDDING_TABLE):
-			frappe.db.sql(f"delete from `{EMBEDDING_TABLE}` where conversation = %s", name)
+			# Only the EMBEDDING_TABLE constant is interpolated; values are parameters.
+			frappe.db.sql(f"delete from `{EMBEDDING_TABLE}` where conversation = %s", name)  # nosemgrep
 		FrappeCheckpointSaver().delete_thread(name)
 		for file in frappe.get_all(
 			"File", filters={"attached_to_doctype": "AI Conversation", "attached_to_name": name}, pluck="name"
@@ -250,7 +252,8 @@ def _index_or_cut(att, text: str) -> str | None:
 
 def _delete(att):
 	if schema.table_exists(EMBEDDING_TABLE):
-		frappe.db.sql(
+		# Only the EMBEDDING_TABLE constant is interpolated; values are parameters.
+		frappe.db.sql(  # nosemgrep
 			f"delete from `{EMBEDDING_TABLE}` where source_doctype = %s and source_name = %s",
 			(SOURCE, att.name),
 		)

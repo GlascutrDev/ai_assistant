@@ -256,4 +256,5 @@ def _collect(messages: list, seen: set, result: TurnResult, publisher: Publisher
 
 def _commit():
 	if not frappe.in_test:
-		frappe.db.commit()
+		# Mid-job commit: makes the new status visible to other requests while the job runs.
+		frappe.db.commit()  # nosemgrep

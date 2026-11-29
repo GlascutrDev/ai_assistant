@@ -37,7 +37,8 @@ def tool_call(
 	).insert(ignore_permissions=True)
 
 
-def args_hash(args: dict | None) -> str | None:
+# Hashes a tool-call payload (`args`), which has no fixed shape.
+def args_hash(args: dict | None) -> str | None:  # nosemgrep
 	if not args:
 		return None
 	return hashlib.sha256(json.dumps(args, sort_keys=True, default=str).encode()).hexdigest()[:32]

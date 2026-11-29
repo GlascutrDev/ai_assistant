@@ -23,4 +23,5 @@ def _fail(conversation: str):
 	conversations.set_status(conversation, "Active")
 	Publisher(conversation, frappe.session.user).error(message)
 	if not frappe.in_test:
-		frappe.db.commit()
+		# Mid-job commit: makes the new status visible to other requests while the job runs.
+		frappe.db.commit()  # nosemgrep
